@@ -47,13 +47,17 @@ function toOpenAiMessages(system: string, messages: Anthropic.MessageParam[]): O
       continue;
     }
     if (m.role === "assistant") {
-      const toolCalls = content
-        .filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use")
-        .map((b) => ({
-          id: b.id,
-          type: "function" as const,
-          function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) },
-        }));
+      const toolCalls = content.flatMap((b) =>
+        b.type === "tool_use"
+          ? [
+              {
+                id: b.id,
+                type: "function" as const,
+                function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) },
+              },
+            ]
+          : [],
+      );
       out.push({
         role: "assistant",
         content: blockText(content) || null,
