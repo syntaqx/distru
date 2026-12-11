@@ -6,7 +6,7 @@ A multitenant, Vercel-deployable recreation of the [Distru](https://distru.com) 
 
 > **Reviewers — start here:**
 >
-> - **It's live:** [**distru.syntaqx.com**](https://distru.syntaqx.com) — sign in with `demo@distru.test` / `distru1234` (pre-filled) and poke around. No setup required; every new sign-up gets its own seeded workspace too.
+> - **Archived:** the hosted demo has been taken down and this repo is read-only. Run it locally with the Quickstart below; the seeded demo login is `demo@distru.test` / `distru1234` (pre-filled), and every new sign-up gets its own seeded workspace.
 > - **The graded deliverable is the spec:** the deep docs under [`docs/`](./docs/), which also render in-app at **`/docs`**. Start with the [**take-home brief & answer**](./docs/architecture/take-home.md), then [the harness](./docs/architecture/harness.md), [the import pipeline](./docs/architecture/import-pipeline.md), and [model economics](./docs/architecture/model-economics.md).
 > - **Want to run it yourself?** Quickstart is right below.
 >
@@ -146,18 +146,14 @@ Details and the config-JSON form: **Docs → Copilot & take-home → One capabil
 |---|---|
 | `DATABASE_URL` | A **pooled** Postgres URL. With the Neon / Vercel Postgres integration it's auto-detected from `POSTGRES_URL`. |
 | `BETTER_AUTH_SECRET` | A strong random secret (`openssl rand -base64 32`). |
-| `BETTER_AUTH_URL` / `APP_URL` | The deployed origin, e.g. `https://distru.syntaqx.com`. |
+| `BETTER_AUTH_URL` / `APP_URL` | The deployed origin, e.g. `https://your-app.vercel.app`. |
 | `ANTHROPIC_API_KEY` | For the Copilot / automations. |
 
 Optional: `ANTHROPIC_MODEL` (default `claude-opus-5`), `MODEL_PROVIDER=openai` + `OPENAI_API_KEY` to run on OpenAI, and the integration seams (`METRC_PROVIDER`, `EMAIL_PROVIDER`, `DRIVE_PROVIDER`, …; all default `mock`, set `none` to show unconnected). `CRON_SECRET` enables the scheduled-automation cron ([`vercel.json`](./vercel.json)).
 
 **This is a demo deployment.** `vercel-build` runs `db:push` then **`db:reset`** (a full purge + reseed) before `next build`, so every deploy comes up on the latest schema with a fresh demo tenant. Point it only at a throwaway database.
 
-**Staying fresh** is driven by a GitHub Action ([`.github/workflows/reset-staging.yml`](./.github/workflows/reset-staging.yml)) that POSTs the double-gated reset endpoint (`/api/staging/reset`): **nightly** (08:00 UTC), **after each successful `main` deploy**, and **on demand** (the "Reset now" button in the Actions tab). It runs from Actions rather than Vercel Cron so a skipped run is visible and emails you — a silent Vercel Cron miss is why nightly resets stopped without warning. Vercel Cron is still wired in [`vercel.json`](./vercel.json) as a redundant backup. One-time setup:
-
-- Add a repo **Actions secret** `CRON_SECRET` (Settings → Secrets and variables → Actions) with the **same value** as the Vercel project's `CRON_SECRET`.
-- On the Vercel production env, set `ENABLE_STAGING_RESET=1` and `CRON_SECRET`.
-- If the deployed origin isn't `https://distru.syntaqx.com`, set a repo **Actions variable** `APP_URL` to it.
+**Staying fresh:** Vercel Cron ([`vercel.json`](./vercel.json)) hits the double-gated reset endpoint (`/api/staging/reset`) nightly; set `ENABLE_STAGING_RESET=1` and `CRON_SECRET` on the Vercel production env to enable it.
 
 ---
 
