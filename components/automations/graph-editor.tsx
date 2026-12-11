@@ -340,11 +340,11 @@ function Canvas({
           nodeTypes={nodeTypes}
           onNodesChange={(c) => {
             onNodesChange(c);
-            if (c.some((x) => x.type === "position" && x.dragging === false)) markDirty();
+            if (c.toArray().some((x) => x.type === "position" && x.dragging === false)) markDirty();
           }}
           onEdgesChange={(c) => {
             onEdgesChange(c);
-            if (c.some((x) => x.type === "remove")) markDirty();
+            if (c.toArray().some((x) => x.type === "remove")) markDirty();
           }}
           onConnect={onConnect}
           isValidConnection={isValidConnection}
